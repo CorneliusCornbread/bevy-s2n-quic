@@ -2,7 +2,9 @@ use std::{error::Error, sync::Arc};
 
 use aeronet_io::connection::DisconnectReason;
 use anyhow::anyhow;
+use bevy::prelude::{BevyError, Severity};
 use s2n_quic::connection::Error as ConnectionError;
+use thiserror::Error;
 
 #[derive(Clone, Debug)]
 pub enum ConnectionDisconnectReason {
@@ -31,28 +33,41 @@ impl From<ConnectionDisconnectReason> for DisconnectReason {
             ConnectionDisconnectReason::PeerClosed => {
                 DisconnectReason::ByPeer("Connection closed by peer.".to_owned())
             }
-            ConnectionDisconnectReason::Reset(error) => DisconnectReason::ByError(
-                anyhow!("Connection closed by reset with code: {error}"),
-            ),
+            ConnectionDisconnectReason::Reset(error) => {
+                DisconnectReason::ByError(BevyError::new(Severity::Info, error))
+            }
             ConnectionDisconnectReason::InvalidStream => {
-                DisconnectReason::ByError(anyhow!("Stream is no longer valid"))
+                DisconnectReason::ByError(BevyError::new(
+                    Severity::Error,
+                    "The stream is no longer valid".to_string(),
+                ))
             }
             ConnectionDisconnectReason::ConnectionError(error) => {
-                DisconnectReason::ByError(anyhow!(
-                    "Connection has been closed due to a connection error: {error}"
+                DisconnectReason::ByError(BevyError::new(
+                    Severity::Error,
+                    format!(
+                        "Connection has been closed due to a connection error: {error}"
+                    ),
                 ))
             }
             ConnectionDisconnectReason::MspcChannelClosed { channel_name } => {
-                DisconnectReason::ByError(anyhow!(
-                    "Connection was closed due to IPC channel \"{channel_name}\" being closed"
+                DisconnectReason::ByError(BevyError::new(
+                    Severity::Warning,
+                    format!(
+                        "Connection was closed due to IPC channel \"{channel_name}\" being closed"
+                    ),
                 ))
             }
-            ConnectionDisconnectReason::OrchestratorError => DisconnectReason::ByError(
-                anyhow!("Orchestrator is unable to handle the connection"),
-            ),
+            ConnectionDisconnectReason::OrchestratorError => {
+                DisconnectReason::ByError(BevyError::new(
+                    Severity::Error,
+                    "Orchestrator is unable to handle the connection".to_string(),
+                ))
+            }
             ConnectionDisconnectReason::InternalError(error) => {
-                DisconnectReason::ByError(anyhow!(
-                    "Connection was closed due to an internal error: {error}"
+                DisconnectReason::ByError(BevyError::new(
+                    Severity::Error,
+                    format!("Connection was closed due to an internal error: {error}"),
                 ))
             }
         }
