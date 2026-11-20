@@ -13,6 +13,7 @@ pub mod runtime;
 pub mod status_code;
 pub mod stream;
 pub(crate) mod task_state;
+mod driver;
 
 /// Enum determining the type (server or client) of the parent
 /// which is responsible for any given QUIC network resource.

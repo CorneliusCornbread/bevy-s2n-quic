@@ -55,7 +55,7 @@ use bevy::{
     time::Time,
     utils::default,
 };
-use bevy_s2n_quic::{
+use qevy::{
     QuicDefaultPlugins,
     client::{QuicClient, marker::QuicClientMarker},
     common::{
